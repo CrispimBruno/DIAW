@@ -1,0 +1,17 @@
+@startuml
+skinparam componentStyle rectangle
+actor "Aluno / Professor / Secretaria" as Pessoas
+component "Portal React + Vite" as Portal
+component "API REST Spring Boot" as Api
+component "Autenticação e autorização" as Auth
+component "MatriculasService" as Servico
+database "MongoDB Atlas" as Mongo
+component "Sistema de Cobranças" as Externo <<externo>>
+Pessoas --> Portal
+Portal --> Api : HTTP / JSON
+Api --> Auth
+Auth --> Mongo
+Api --> Servico
+Servico --> Mongo
+Servico --> Externo : notificação
+@enduml

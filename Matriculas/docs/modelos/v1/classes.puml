@@ -1,0 +1,60 @@
+@startuml
+hide empty members
+class Usuario {
+  login: String
+  nome: String
+  senhaHash: String
+  perfil: Perfil
+  cursoId: String
+}
+class Curso {
+  id: String
+  nome: String
+  creditos: int
+  disciplinaIds: List<String>
+}
+class Disciplina {
+  id: String
+  nome: String
+  creditos: int
+}
+class Semestre {
+  id: String
+  inicio: Instant
+  fim: Instant
+  ofertas: List<Oferta>
+  aceitaMatriculas(agora): boolean
+}
+class Oferta {
+  id: String
+  disciplinaId: String
+  professorId: String
+  estado: Estado
+}
+class Inscricao {
+  alunoId: String
+  primeiras: List<String>
+  alternativas: List<String>
+}
+class MatriculasService {
+  gerarCurriculo(semestre): Semestre
+  inscrever(semestreId, aluno, primeiras, alternativas): Inscricao
+  cancelar(semestreId, aluno): Inscricao
+  fechar(semestreId): Semestre
+  listarAlunos(semestreId, ofertaId, professor): List<Usuario>
+}
+interface SistemaCobrancas {
+  notificar(semestreId, inscricao): void
+}
+Curso "0..*" -- "1..*" Disciplina
+Usuario "0..*" --> "0..1" Curso : aluno
+Semestre "1" *-- "0..*" Oferta
+Oferta "0..*" --> "1" Disciplina
+Oferta "0..*" --> "1" Usuario : professor
+Inscricao "0..*" --> "1" Usuario : aluno
+Semestre "1" -- "0..*" Inscricao
+Inscricao "0..*" --> "0..4" Oferta : primeiras
+Inscricao "0..*" --> "0..2" Oferta : alternativas
+MatriculasService ..> Semestre
+MatriculasService ..> SistemaCobrancas
+@enduml

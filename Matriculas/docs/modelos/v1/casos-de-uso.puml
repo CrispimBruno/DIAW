@@ -1,0 +1,28 @@
+@startuml
+left to right direction
+actor Aluno
+actor Professor
+actor Secretaria
+actor "Sistema de Cobranças" as Cobrancas
+rectangle "Sistema de Matrículas" {
+  usecase "UC01 Entrar" as UC01
+  usecase "UC02 Manter catálogo e pessoas" as UC02
+  usecase "UC03 Gerar currículo semestral" as UC03
+  usecase "UC04 Inscrever-se no semestre" as UC04
+  usecase "UC05 Cancelar matrícula" as UC05
+  usecase "UC06 Fechar período" as UC06
+  usecase "UC07 Consultar alunos da oferta" as UC07
+  usecase "UC08 Notificar cobrança" as UC08
+}
+Aluno -- UC01
+Aluno -- UC04
+Aluno -- UC05
+Professor -- UC01
+Professor -- UC07
+Secretaria -- UC01
+Secretaria -- UC02
+Secretaria -- UC03
+Secretaria -- UC06
+UC04 ..> UC08 : <<include>>
+Cobrancas -- UC08
+@enduml
