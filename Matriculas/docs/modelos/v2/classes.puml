@@ -1,0 +1,131 @@
+@startuml
+hide empty members
+skinparam linetype ortho
+package "Domínio" {
+  class Usuario <<documento>> {
+    login: String
+    nome: String
+    senhaHash: String
+    perfil: Perfil
+    cursoId: String [0..1]
+    dados(): Dados
+  }
+  enum Perfil {
+    ALUNO
+    PROFESSOR
+    SECRETARIA
+  }
+  class Curso <<documento>> {
+    id: String
+    nome: String
+    creditos: int
+    disciplinaIds: List<String>
+  }
+  class Disciplina <<documento>> {
+    id: String
+    nome: String
+    creditos: int
+  }
+  class Semestre <<documento>> {
+    id: String
+    inicio: Instant
+    fim: Instant
+    fechado: boolean
+    ofertas: List<Oferta>
+    inscricoes: List<Inscricao>
+    versao: Long
+    aceitaMatriculas(agora): boolean
+    comInscricoes(inscricoes): Semestre
+  }
+  class Oferta <<embutido>> {
+    id: String
+    disciplinaId: String
+    professorId: String
+    cursoIds: List<String>
+    estado: Estado
+    {static} MIN_ALUNOS = 3
+    {static} MAX_ALUNOS = 60
+    comEstado(novo): Oferta
+  }
+  enum Estado {
+    PREVISTA
+    ATIVA
+    CANCELADA
+  }
+  class Inscricao <<embutido>> {
+    alunoId: String
+    inscritoEm: Instant
+    primeiras: List<String>
+    alternativas: List<String>
+    confirmadas: List<String>
+    cancelada: boolean
+    recibo: ReciboCobranca
+    {static} MAX_PRIMEIRAS = 4
+    {static} MAX_ALTERNATIVAS = 2
+  }
+  class ReciboCobranca <<embutido>> {
+    protocolo: String
+    revisao: long
+    motivo: Motivo
+    emitidoEm: Instant
+    ofertaIds: List<String>
+  }
+  enum Motivo {
+    INSCRICAO
+    AJUSTE
+    CANCELAMENTO
+    FECHAMENTO
+  }
+}
+package "Aplicação e persistência" {
+  class CatalogoService {
+    cursos(): List<Curso>
+    disciplinas(): List<Disciplina>
+    pessoas(): List<Dados>
+    salvar(curso, editar): Curso
+    salvar(disciplina, editar): Disciplina
+    salvarPessoa(login, nome, perfil, cursoId, senha, editar): Dados
+  }
+  class MatriculasService {
+    gerarCurriculo(id, inicio, fim, propostas): Semestre
+    inscrever(semestreId, aluno, primeiras, alternativas): Inscricao
+    cancelar(semestreId, aluno): Inscricao
+    fechar(semestreId): Semestre
+    fecharVencidos(): void
+    listarAlunos(semestreId, ofertaId, professor): List<Dados>
+  }
+  interface SemestreRepository {
+    findByFechadoFalseAndFimLessThanEqual(agora): List<Semestre>
+  }
+  interface UsuarioRepository
+  interface SistemaCobrancas {
+    notificar(semestreId, alunoId, anterior, motivo, agora, ofertas): ReciboCobranca
+  }
+  class CobrancasSimuladas {
+    notificar(semestreId, alunoId, anterior, motivo, agora, ofertas): ReciboCobranca
+  }
+}
+Usuario --> Perfil
+Curso "0..*" -- "1..*" Disciplina
+Usuario "0..*" --> "0..1" Curso : aluno
+Semestre "1" *-- "1..*" Oferta
+Semestre "1" *-- "0..*" Inscricao
+Oferta "0..*" --> "1" Disciplina
+Oferta "0..*" --> "1" Usuario : professor
+Oferta "0..*" --> "1..*" Curso : elegibilidade
+Oferta --> Estado
+Inscricao "0..*" --> "1" Usuario : aluno
+Inscricao "0..*" --> "0..4" Oferta : primeiras
+Inscricao "0..*" --> "0..2" Oferta : alternativas
+Inscricao "0..60" --> "0..4" Oferta : confirmadas
+Inscricao "1" *-- "1" ReciboCobranca
+ReciboCobranca --> Motivo
+MatriculasService ..> CatalogoService
+MatriculasService ..> SemestreRepository
+MatriculasService ..> SistemaCobrancas
+CatalogoService ..> UsuarioRepository
+SemestreRepository ..> Semestre
+UsuarioRepository ..> Usuario
+CobrancasSimuladas ..|> SistemaCobrancas
+SistemaCobrancas ..> ReciboCobranca
+@enduml

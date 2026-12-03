@@ -1,5 +1,9 @@
 package br.edu.matriculas;
 
+import java.time.Instant;
+import java.util.List;
+
 interface SistemaCobrancas {
-    void notificar(String semestreId, Inscricao inscricao);
+    ReciboCobranca notificar(String semestreId, String alunoId, ReciboCobranca anterior,
+                            ReciboCobranca.Motivo motivo, Instant agora, List<String> ofertas);
 }
