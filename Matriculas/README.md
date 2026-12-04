@@ -151,22 +151,6 @@ Matriculas/
 └── README.md
 ```
 
-## Demonstração e apresentação
-
-1. **Secretaria.** Cadastre três disciplinas, um curso que as reúna, um professor e quatro alunos. Gere um currículo associando as ofertas ao professor. Defina o início no passado e o fim alguns minutos à frente para demonstrar o fechamento na mesma sessão.
-2. **Aluno.** Escolha a primeira oferta para os alunos 1, 2 e 3. Escolha a segunda oferta para os alunos 1 e 4. O aluno 4 deve indicar a primeira oferta também como alternativa. Mostre os tipos de escolha, as vagas e o recibo. Ao incluir e remover a terceira oferta, é possível mostrar o ajuste sem interferir nas duas primeiras turmas.
-3. **Professor.** Entre com a conta docente, selecione o semestre e abra a lista da disciplina. Compare a lista antes e depois do fechamento.
-4. **Fechamento.** Após o fim do período, aguarde o agendador e clique em **Atualizar**. Mostre o cancelamento da turma com duas pessoas, a ativação da turma com três, uma alternativa promovida e o recibo final. Use o script de verificação para demonstrar 4+2 e a disputa pela última vaga.
-5. **Evolução.** Abra a v1 e a v2 lado a lado. Mostre `Semestre`, `Inscricao` e `ReciboCobranca` no diagrama de classes, depois aponte para a escrita versionada em `MatriculasService` e a simulação no diagrama de arquitetura.
-
-### Revisão dos critérios do laboratório (5 pontos)
-
-| Critério | Evidência na entrega |
-| --- | --- |
-| Adequação aos requisitos | Histórias UC01–UC09, fluxos dos três perfis e verificação dos limites, período, cancelamento e cobrança. |
-| Alinhamento entre classes, arquitetura e código | A v2 identifica os componentes Java, as coleções MongoDB, o cliente React e o adaptador de cobrança. |
-| Atualização dos modelos conforme a evolução | Fontes e SVGs da v1 e v2, commit anterior à implementação e descrição das alterações. Feedback de aula pode originar uma nova versão. |
-
 ## Testes
 
 A partir de `Matriculas`, com o back-end já apontando para um **banco separado de teste**, disponibilize `SECRETARIA_SENHA` no ambiente do terminal e execute:
