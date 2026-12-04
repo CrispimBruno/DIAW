@@ -48,6 +48,8 @@ Os identificadores abaixo são os mesmos dos diagramas. O UC09 foi explicitado n
 
 **Período e primeiras opções.** O início é inclusivo e o fim é exclusivo. A interface converte a data e hora local para um instante UTC, e o back-end usa seu próprio relógio para validar qualquer escrita. Salvar até quatro primeiras opções confirma as vagas imediatamente. Ao atingir 60, a oferta aparece como lotada e novas primeiras opções são recusadas. A edição salva o conjunto inteiro ou retorna erro sem alterá-lo. Retirar uma opção ou cancelar a inscrição reabre a vaga enquanto o período estiver vigente.
 
+**Confirmação no portal.** Após salvar a inscrição, o portal mostra a confirmação. Se a API recusar a operação, o portal exibe a mensagem de erro na tela de matrícula.
+
 **Alternativas.** As duas opções optativas são armazenadas em ordem e podem ser indicadas mesmo em ofertas lotadas no momento da inscrição. Elas não reservam vaga durante o período. No fechamento, a classificação das turmas usa somente as primeiras opções confirmadas. As primeiras opções de turmas canceladas são retiradas das confirmações. Para cada inscrição vigente, o sistema verifica as alternativas na ordem indicada e preenche espaços até quatro disciplinas confirmadas, somente em turmas ativas com vaga. Inscrições são processadas pela data da primeira submissão vigente e, em empate, pelo login. Cancelar e se inscrever de novo cria uma nova posição nessa ordem. Uma inscrição com apenas alternativas pode receber vagas no fechamento.
 
 **Cobrança.** O ator externo é representado por `SistemaCobrancas`. Como não foi fornecido um serviço ou contrato, `CobrancasSimuladas` cria um recibo consultável no portal junto com a gravação da inscrição. A primeira gravação comunica as primeiras opções confirmadas, inclusive uma lista vazia quando só há alternativas. Alterações enviam um novo retrato completo, cancelamento integral envia uma lista vazia e fechamento consolida as ofertas ativas e promovidas. O último recibo, identificado por semestre, aluno e revisão, substitui o anterior. O protótipo não movimenta valores. Uma futura integração externa exigirá entrega idempotente após a confirmação da escrita, com tratamento de reenvios.
@@ -124,6 +126,16 @@ npm run dev
 ```
 
 Abra [127.0.0.1:5173](http://127.0.0.1:5173) e entre primeiro como `secretaria`. O back-end recebe o tráfego por `127.0.0.1:8080`. Para gerar os artefatos, execute `mvn package` em `backend` e `npm run build` em `frontend`. A prévia do build usa `npm run preview` com o back-end em execução. Para hospedar a aplicação, sirva a pasta `frontend/dist` e encaminhe `/api` para o Spring Boot na mesma origem.
+
+### Contas de demonstração
+
+Para entrar, informe um dos usuários abaixo e a senha pública de demonstração `1q2w3e4r`.
+
+| Usuário | Perfil |
+| --- | --- |
+| `aramuni` | Professor |
+| `aluno` | Aluno |
+| `secretaria` | Secretaria |
 
 ## Estrutura de pastas
 

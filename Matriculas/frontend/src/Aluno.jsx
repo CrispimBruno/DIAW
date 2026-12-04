@@ -1,37 +1,67 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from './api'
 import { Avisos, Estado, Recibo, SeletorSemestre, useDados, useTarefa } from './comum'
 
 const base = '/aluno/semestres'
+const destinoAposMatricula = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1'
+const segundosAteRedirecionar = 4
 
 export default function Aluno() {
   const [id, setId] = useState('')
   const [revisao, setRevisao] = useState(0)
+  const [redirecionando, setRedirecionando] = useState(false)
   const tarefa = useTarefa()
   const { dados: semestres, erro } = useDados(() => api(base), revisao)
   const semestre = semestres?.find(item => item.id === id) || semestres?.[0]
   const atualizar = () => setRevisao(atual => atual + 1)
+
+  useEffect(() => {
+    if (!redirecionando) return
+    const temporizador = window.setTimeout(
+      () => window.location.assign(destinoAposMatricula), segundosAteRedirecionar * 1000,
+    )
+    function aoVoltar(evento) {
+      if (evento.persisted) {
+        window.clearTimeout(temporizador)
+        setRedirecionando(false)
+      }
+    }
+    window.addEventListener('pageshow', aoVoltar)
+    return () => {
+      window.clearTimeout(temporizador)
+      window.removeEventListener('pageshow', aoVoltar)
+    }
+  }, [redirecionando])
+
   return <>
     <div className="titulo"><h1>Minhas matrículas</h1></div>
     <Avisos erro={erro || tarefa.erro} sucesso={tarefa.sucesso} />
+    {redirecionando && <p className="aviso sucesso" role="status">
+      Inscrição salva com sucesso. Você será redirecionado para o YouTube em {segundosAteRedirecionar} segundos.{' '}
+      <a href={destinoAposMatricula}>Abrir o vídeo agora</a>
+    </p>}
     {!semestres && !erro && <p role="status">Carregando semestres…</p>}
     {semestres && <SeletorSemestre semestres={semestres} selecionado={semestre}
       onChange={setId} onAtualizar={atualizar} />}
     {semestre && <Inscricao key={semestre.id + ':' + revisao}
-      semestre={semestre} tarefa={tarefa} atualizar={atualizar} />}
+      semestre={semestre} tarefa={tarefa} atualizar={atualizar} redirecionando={redirecionando}
+      aposSalvar={() => {
+        atualizar()
+        setRedirecionando(true)
+      }} />}
   </>
 }
 
-function Inscricao({ semestre, tarefa, atualizar }) {
+function Inscricao({ semestre, tarefa, atualizar, redirecionando, aposSalvar }) {
   const caminho = base + '/' + semestre.id + '/inscricao'
   const { dados, erro } = useDados(() => api(caminho), caminho)
   if (erro) return <Avisos erro={erro} />
   if (!dados) return <p role="status">Carregando inscrição…</p>
-  return <Escolhas inscricao={dados.inscricao} semestre={semestre} tarefa={tarefa}
+  return <Escolhas inscricao={dados.inscricao} semestre={semestre} ocupado={tarefa.andamento || redirecionando}
     onSalvar={dados => tarefa.executar(async () => {
       await api(caminho, { method: 'PUT', dados })
-      atualizar()
-    }, 'Inscrição salva. Consulte o recibo de cobrança simulada.')}
+      aposSalvar()
+    })}
     onCancelar={() => {
       if (window.confirm('Cancelar toda a sua inscrição neste semestre?')) {
         tarefa.executar(async () => {
@@ -42,7 +72,7 @@ function Inscricao({ semestre, tarefa, atualizar }) {
     }} />
 }
 
-function Escolhas({ inscricao, semestre, tarefa, onSalvar, onCancelar }) {
+function Escolhas({ inscricao, semestre, ocupado, onSalvar, onCancelar }) {
   const [primeiras, setPrimeiras] = useState(inscricao?.primeiras || [])
   const [alternativas, setAlternativas] = useState(inscricao?.alternativas || [])
   const [erroEscolha, setErroEscolha] = useState('')
@@ -84,7 +114,7 @@ function Escolhas({ inscricao, semestre, tarefa, onSalvar, onCancelar }) {
           <div><Estado valor={oferta.estado === 'PREVISTA' && lotada ? 'Lotada' : oferta.estado} />
             {semestre.estado !== 'FECHADO' && <small>{oferta.vagas} vagas disponíveis</small>}</div>
           {aberto ? <select aria-label={'Escolha para ' + oferta.nome} value={escolha}
-            onChange={evento => alterar(oferta.id, evento.target.value)} disabled={tarefa.andamento}>
+            onChange={evento => alterar(oferta.id, evento.target.value)} disabled={ocupado}>
             <option value="">Sem escolha</option>
             <option value="primeiras" disabled={lotada && !confirmada}>1ª opção</option>
             <option value="alternativas">Alternativa</option>
@@ -97,17 +127,17 @@ function Escolhas({ inscricao, semestre, tarefa, onSalvar, onCancelar }) {
         <ol>{alternativas.map((id, indice) => <li key={id}>
           <span>{nomes.get(id)}</span>
           {aberto && <span className="acoes">
-            <button type="button" className="secundario pequeno" disabled={tarefa.andamento || indice === 0}
+            <button type="button" className="secundario pequeno" disabled={ocupado || indice === 0}
               aria-label={'Subir ' + nomes.get(id)} onClick={() => moverAlternativa(indice, -1)}>Subir</button>
-            <button type="button" className="secundario pequeno" disabled={tarefa.andamento || indice === alternativas.length - 1}
+            <button type="button" className="secundario pequeno" disabled={ocupado || indice === alternativas.length - 1}
               aria-label={'Descer ' + nomes.get(id)} onClick={() => moverAlternativa(indice, 1)}>Descer</button>
           </span>}
         </li>)}</ol>
       </section>}
       {aberto && <div className="acoes rodape-bloco">
-        <button disabled={tarefa.andamento || (!primeiras.length && !alternativas.length)}>Salvar inscrição</button>
+        <button disabled={ocupado || (!primeiras.length && !alternativas.length)}>Salvar inscrição</button>
         {inscricao && !inscricao.cancelada && <button type="button" className="perigo"
-          disabled={tarefa.andamento} onClick={onCancelar}>Cancelar inscrição</button>}
+          disabled={ocupado} onClick={onCancelar}>Cancelar inscrição</button>}
       </div>}
     </form>
     {inscricao?.recibo && <section className="painel bloco"><h2>Cobrança simulada</h2>
